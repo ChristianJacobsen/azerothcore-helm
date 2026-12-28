@@ -20,45 +20,45 @@ images:
       registry: ghcr.io
       repository: christianjacobsen/azerothcore-vanilla-worldserver
       tag: "20261228-3728aaf"
-      digest: "sha256:212112152dc5dab4c89cc1a405483eefd1b94530cc12f6553ba45d41cb971f90"
+      digest: "sha256:df3a0f7417f91a5e0d5d77d033a7397f3b3e9f90bd78acc8d26558a2879ae6d5"
     authserver:
       registry: ghcr.io
       repository: christianjacobsen/azerothcore-vanilla-authserver
       tag: "20261228-3728aaf"
-      digest: "sha256:7cb65fd8c48b49394e49062b6a38e46d0dff2c3b6894c9b36f14346518ee20ed"
+      digest: "sha256:6c2f20f869a354c571d0e65247f936e1e1d735d8da58f87576854e2ff99074e5"
     # -- Must come from the same build as the servers, because the SQL
     # updates follow the core revision.
     dbImport:
       registry: ghcr.io
       repository: christianjacobsen/azerothcore-vanilla-db-import
       tag: "20261228-3728aaf"
-      digest: "sha256:68f8aecb26fadbcf81198605b4f049d6927403f8b1d99e35c8091f97ebcd8fed"
+      digest: "sha256:7869de59d9596de3983983d37cbcee5b557b5ae2070692b074fad71a19979485"
     clientData:
       registry: ghcr.io
       repository: christianjacobsen/azerothcore-vanilla-client-data
       tag: "20261228-3728aaf"
-      digest: "sha256:f624fd988b3542ec523a64ade11db1f601ad8cabe19128e2cda830a4a1af9a1a"
+      digest: "sha256:c5ac020cbef04c4e5e33edacc9c064163e769dabd3f0d36edafc8bea360aad4c"
   playerbots:
     worldserver:
       registry: ghcr.io
       repository: christianjacobsen/azerothcore-playerbots-worldserver
       tag: "20261228-020e207"
-      digest: "sha256:b0c756d71c44c0a3b2eac77c28b3c556e913fc089853dbb4f8bd93cd41023dac"
+      digest: "sha256:47aa74b5afbaf454498f0a41174a6a5c9822164d92666510fd82f52d94173698"
     authserver:
       registry: ghcr.io
       repository: christianjacobsen/azerothcore-playerbots-authserver
       tag: "20261228-020e207"
-      digest: "sha256:6bba52feea6913e4cf312928dfc51f09ee117b132067c21fc510aa7fb3c1a76e"
+      digest: "sha256:afee5d8144ce2937cf4dc081df193519122ed0e09125454100823bfd65a87990"
     dbImport:
       registry: ghcr.io
       repository: christianjacobsen/azerothcore-playerbots-db-import
       tag: "20261228-020e207"
-      digest: "sha256:f10ff380f20be484984f287ddd9027a346f58ac4e1adf6ee2affce9bfff3db5d"
+      digest: "sha256:c30ed039f622ed69ebc4a2dd2b1acd4d37d56a4a7b3e4d4276ec5f72055fc011"
     clientData:
       registry: ghcr.io
       repository: christianjacobsen/azerothcore-playerbots-client-data
       tag: "20261228-020e207"
-      digest: "sha256:bf1c02b3ea92fce56b5d1176a797d129f0425b96f762fecce90666ff8cc1ec22"
+      digest: "sha256:825ffc3a165ee0bc2c18edd12c7b8b81b1a7dd5ebd9072d7a2aaa137ac0cfa7f"
   # -- kubectl, for the init containers that wait for the Jobs.
   # renovate: datasource=docker depName=registry.k8s.io/kubectl
   kubectl:
@@ -72,7 +72,7 @@ images:
     registry: ghcr.io
     repository: christianjacobsen/azerothcore-python
     tag: "3.15.3-alpine-20261228"
-    digest: "sha256:6fca2d8c6f9bdf37b206d109a94368d5f3b9a43673c645d8feb6505aff48c386"
+    digest: "sha256:83eb07eb76ab601eb88a891fe5af974afd5a7883c47383c5d600c3f9c30c0f6b"
 
 # -- The images of the core run as uid 1000, the acore user of its Dockerfile.
 podSecurityContext:
@@ -117,7 +117,7 @@ mysql:
     registry: ghcr.io
     repository: christianjacobsen/azerothcore-mysql
     tag: "9.7.4-20261228"
-    digest: "sha256:04cf3f58bdf973f5665d482a7be0b2a1f817b4a70a360fadb8364dd267ae0b95"
+    digest: "sha256:2dcaaaab728acb651ad02d79f0443e1c165bd85df48956ed8fc6bf8d04827540"
   # -- Root password. Empty = generated and kept across upgrades. MySQL reads
   # it only when it initializes an empty data directory.
   rootPassword: ""
