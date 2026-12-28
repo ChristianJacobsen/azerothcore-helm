@@ -6,6 +6,17 @@ on:
       tag:
         description: image tag to test
         default: latest
+  # The images workflow tests its builds before it moves latest and pins them.
+  workflow_call:
+    inputs:
+      tags:
+        description: JSON object from flavor to the image tag to test
+        type: string
+        required: true
+      image_pins:
+        description: JSON object from image name to its tag and digest, as the images workflow pins them
+        type: string
+        required: true
   schedule:
     - cron: "42 3 * * *" # nightly 03:42 UTC
 
@@ -23,7 +34,11 @@ jobs:
         flavor: [vanilla, playerbots]
     env:
       FLAVOR: ${{ matrix.flavor }}
-      TAG: ${{ inputs.tag || 'latest' }}
+      TAG: ${{ inputs.tags && fromJSON(inputs.tags)[matrix.flavor] || inputs.tag || 'latest' }}
+      MYSQL_TAG: ${{ inputs.image_pins && fromJSON(inputs.image_pins).mysql.tag || '' }}
+      MYSQL_DIGEST: ${{ inputs.image_pins && fromJSON(inputs.image_pins).mysql.digest || '' }}
+      PYTHON_TAG: ${{ inputs.image_pins && fromJSON(inputs.image_pins).python.tag || '' }}
+      PYTHON_DIGEST: ${{ inputs.image_pins && fromJSON(inputs.image_pins).python.digest || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -62,6 +77,14 @@ jobs:
             args+=(--set "$key.registry=ghcr.io" --set "$key.repository=$OWNER/azerothcore-$FLAVOR-${img#*:}"
               --set "$key.tag=$TAG" --set "$key.digest=")
           done
+          if [ -n "$MYSQL_TAG" ]; then
+            args+=(--set "mysql.image.repository=$OWNER/azerothcore-mysql"
+              --set "mysql.image.tag=$MYSQL_TAG" --set "mysql.image.digest=$MYSQL_DIGEST")
+          fi
+          if [ -n "$PYTHON_TAG" ]; then
+            args+=(--set "images.python.repository=$OWNER/azerothcore-python"
+              --set "images.python.tag=$PYTHON_TAG" --set "images.python.digest=$PYTHON_DIGEST")
+          fi
           # The realm address is the worldserver Service, so that a pod can
           # follow the realm list.
           helm install ac charts/azerothcore -n azerothcore --create-namespace "${args[@]}" \
@@ -110,7 +133,11 @@ jobs:
         run: |
           set -euo pipefail
           # Reuses the image that the helm test pulled.
-          python_image="$(yq '.images.python | .registry + "/" + .repository + ":" + .tag + "@" + .digest' charts/azerothcore/values.yaml)"
+          if [ -n "$PYTHON_TAG" ]; then
+            python_image="$REGISTRY/azerothcore-python:$PYTHON_TAG@$PYTHON_DIGEST"
+          else
+            python_image="$(yq '.images.python | .registry + "/" + .repository + ":" + .tag + "@" + .digest' charts/azerothcore/values.yaml)"
+          fi
           kubectl -n azerothcore run world-check --restart=Never \
             --image="$python_image" \
             --overrides='{"apiVersion":"v1","spec":{"containers":[{"name":"world-check","image":"'"$python_image"'",

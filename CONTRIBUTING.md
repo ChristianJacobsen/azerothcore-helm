@@ -94,10 +94,10 @@ The chart runs the scripts in `charts/azerothcore/files`. Artifact Hub shows the
 | `chart-ci` | pull request, push | lint, render tests, kubeconform, shellcheck, the SRP6 test vectors |
 | `images` | weekly, push to `build/` | builds, signs, and publishes the multi-arch images of both flavors, `azerothcore-mysql`, and `azerothcore-python` |
 | `pin-merge` | `chart-ci` passes on the pin pull request | fast-forwards `main` to the pin commit, so that the commit keeps its signature |
-| `chart-e2e` | nightly | installs the chart on kind for each flavor with the published images, logs in, and follows the realm list to the worldserver |
+| `chart-e2e` | nightly, `images` | installs the chart on kind for each flavor, logs in, and follows the realm list to the worldserver |
 | `chart-release` | tag `chart-v*` | signs and pushes the chart to `oci://ghcr.io/christianjacobsen/charts` |
 
-The images workflow publishes the images with the tags `<date>-<core commit>` and `latest`. Then it opens a pull request that pins the new tags and digests of all images in `charts/azerothcore/values.yaml`. The tags of `azerothcore-mysql` and `azerothcore-python` are `<base image tag>-<date>`. If one flavor fails to build, the workflow pins none of them.
+The images workflow publishes the images with the tag `<date>-<core commit>`, and runs `chart-e2e` on them. If the test passes, the workflow moves `latest` to the new images. Then it opens a pull request that pins the new tags and digests of all images in `charts/azerothcore/values.yaml`. The tags of `azerothcore-mysql` and `azerothcore-python` are `<base image tag>-<date>`. If one flavor fails to build or to pass the test, the workflow pins none of them. The nightly `chart-e2e` run tests the `latest` images.
 
 ## Releases
 
